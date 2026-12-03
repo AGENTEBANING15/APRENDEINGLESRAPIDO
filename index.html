@@ -1043,6 +1043,8 @@ B.forEach(b=>b.w.forEach(([e,s,p])=>{if(p)PRD[e.toLowerCase()]=p}));
 Object.assign(PRD,{"i":"ái","am":"am","is":"is","are":"ar","be":"bi","you":"iú","he":"ji","she":"shi","it":"it","we":"uí","they":"déi","the":"da","a":"a","an":"an","my":"mái","your":"iór","name":"néim","what":"uát","to":"tu","of":"ov","and":"and","in":"in","on":"on","at":"at","do":"du","does":"das","have":"jav","has":"jas","go":"góu","goes":"góus","get":"get","make":"méik","say":"séi","says":"ses","know":"nóu","think":"zink","take":"téik","see":"síi","come":"kam","want":"uánt","use":"iús","find":"fáind","give":"guiv","tell":"tel","call":"kol","try":"trái","ask":"ask","need":"níid","feel":"fíil","leave":"líiv","live":"liv","eat":"íit","buy":"bái","pay":"péi","speak":"spíik","good":"gud","day":"déi","we're":"uír","i'm":"áim","it's":"its","this":"dis","that":"dat","there":"dér","three":"zrí","thank":"zenk","thanks":"zenks","g":"yi","j":"yéi","yes":"iés","no":"nóu","please":"plíis","how":"jáu","old":"óuld","much":"mach","many":"méni","very":"véri","with":"uíd","for":"for","me":"mi","from":"from","can":"kan","not":"not","here":"jíer","practiced":"práktist","coffee":"kófi","some":"sam","like":"láik","would":"wud","could":"kud","shower":"sháuer","bus":"bas","work":"uérk","job":"yob","one":"uán","two":"tu","five":"fáiv","six":"siks","seven":"séven","eight":"éit","nine":"náin","ten":"ten","half":"jaf","past":"past","o'clock":"oklók","sofa":"sóufa","bedrooms":"bédrums","eating":"íirin","meat":"míit","fine":"fáin","happy":"jápi","hungry":"jángri","tired":"táierd","student":"stiúdent","sun":"san","moon":"mun","book":"buk","apple":"ápol","hour":"áuer","umbrella":"ambréla","these":"díis","those":"dóus","children":"chíldren","woman":"úman","mother":"máder","father":"fáder","brother":"bráder","daughter":"dóter","sister":"síster","husband":"jásband","fifteen":"fiftín","fifty":"fífti","thirty":"zéri","forty":"fóri","cheap":"chíip","why":"uái","who":"ju","when":"uén","where":"uér","weekend":"uíkend","study":"stádi","works":"uérks","watches":"uáches","washes":"uáshis","reads":"ríids","understand":"anderstánd","smoke":"smóuk","drive":"dráiv","really":"ríli","wake":"uéik","up":"ap","usually":"iúshuali","always":"ólueis","never":"néver","monday":"mándei","wednesday":"uénsdei","thursday":"zérsdei","quarter":"kuórer","bathroom":"bázrum","kitchen":"kíchen","stairs":"stérs","mirror":"míror","street":"stríit","straight":"stréit","square":"skuér","right":"ráit","left":"left","turn":"tern","between":"bituíin","swim":"suím","dance":"dans","help":"jelp","hear":"jíer","water":"uárer","potato":"potéiro","tomato":"tomáto","juice":"yus","chicken":"chíken","bread":"bred","knife":"náif","dessert":"disért","waiter":"uéirer","check":"chek","delicious":"delíshos","spoon":"spun","cooking":"kúkin","reading":"rídin","dancing":"dánsin","beach":"bíich","love":"lav","hate":"jéit","jacket":"yáket","yellow":"iélou","white":"uáit","shirt":"shert","shoes":"shus","green":"gríin","economist":"ikónomist","engineer":"enyiníer","meeting":"mírin","lawyer":"lóier","fisherman":"físherman","nurse":"ners","weather":"uéder","cloudy":"kláudi","rainy":"réini","windy":"uíndi","warm":"uórm","cool":"kul","them":"dem","him":"jim","us":"as","wait":"uéit","stomach":"stámak","headache":"jédeik","mouth":"máuz","tooth":"tuz","head":"jed","sick":"sik","sleeping":"slípin","waiting":"uéirin","talking":"tókin","listening":"lísenin","now":"náu","receipt":"risíit","cashier":"kashíer","change":"chéinch","size":"sáis","store":"stor","sure":"shur","bring":"bring","course":"kórs","this":"dis","level":"lével","wrong":"rong"});
 function pron(w){const k=w.toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?¿¡:;]/g,"").replace(/\s+/g," ").trim();if(PRD[k])return PRD[k];
   const ws=k.split(" ");if(ws.length>1&&ws.every(x=>PRD[x]))return ws.map(x=>PRD[x]).join(" ");return ""}
+const LNP={A:"éi",B:"bi",C:"si",D:"dí",E:"í",F:"ef",G:"yi",H:"éich",I:"ái",J:"yéi",K:"kéi",L:"el",M:"em",N:"en",O:"óu",P:"pi",Q:"kiú",R:"ar",S:"es",T:"ti",U:"iú",V:"vi",W:"dábliu",X:"eks",Y:"uái",Z:"zi"};
+function pronS(t){let any=0;const out=String(t).replace(/\b[A-Z](?:-[A-Z])+\b|[A-Za-z’']+/g,m=>{if(/^[A-Z](-[A-Z])+$/.test(m)){any=1;return m.split("-").map(c=>LNP[c]).join(", ")}const k=m.toLowerCase().replace(/’/g,"'");if(PRD[k]){any=1;return PRD[k]}return m});return any?out:""}
 const EXP=[[/\bi'm\b/g,"i am"],[/\byou're\b/g,"you are"],[/\bwe're\b/g,"we are"],[/\bthey're\b/g,"they are"],[/\b(he|she|it|what|where|who|that|there|how)'s\b/g,"$1 is"],[/\b(i|you|we|they|he|she|it)'ll\b/g,"$1 will"],[/\b(i|you|we|they|he|she)'d\b/g,"$1 would"],[/\b(i|you|we|they)'ve\b/g,"$1 have"],[/\bwon't\b/g,"will not"],[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\b(is|are|do|does|was|were|have|has|did|could|would|should)n't\b/g,"$1 not"],[/\bok\b/g,"okay"]];
 const expand=s=>EXP.reduce((a,[r,x])=>a.replace(r,x),s);
 function enNum(n){const U=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],T=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
@@ -1086,7 +1088,7 @@ function verbs(){view="verbs";
 const lvlOf=i=>LV.find(l=>i>=l[2]&&i<l[3]);
 
 // ---------- estado ----------
-let done={},rate=(()=>{try{return Math.min(1,Math.max(0.5,+localStorage.getItem("en90rate")||0.75))}catch(e){return 0.75}})(),USER=null,TOKEN=null;
+let done={},rate=(()=>{try{return Math.min(1,Math.max(0.3,+localStorage.getItem("en90rate")||0.6))}catch(e){return 0.75}})(),USER=null,TOKEN=null;
 const API="https://script.google.com/macros/s/AKfycbxpQ8QLz_7JpFnn9dpQAbflphQnS2oDoKQ4XpKsM21NfZwfi6XmPArY6IX9-s-Eq8bL/exec";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||API.startsWith("https://");
@@ -1095,13 +1097,21 @@ const GS=GAS||API.startsWith("https://");
 let voice=null,VOICES=[];
 const VPREF=[/natural/i,/google us english/i,/samantha/i,/\bava\b/i,/jenny/i,/\baria\b/i,/online/i,/zira/i];
 function vScore(v){let s=0;VPREF.forEach((r,i)=>{if(r.test(v.name))s=Math.max(s,100-i*10)});if(/en[-_]us/i.test(v.lang))s+=5;return s}
+const LN={A:"ay",B:"bee",C:"see",D:"dee",E:"ee",F:"ef",G:"jee",H:"aitch",I:"eye",J:"jay",K:"kay",L:"el",M:"em",N:"en",O:"oh",P:"pee",Q:"cue",R:"ar",S:"ess",T:"tee",U:"you",V:"vee",W:"double you",X:"ex",Y:"why",Z:"zee"};
+const spellFix=t=>String(t).replace(/\b[A-Z](?:-[A-Z])+\b/g,m=>m.split("-").map(c=>LN[c]).join(", "));
+try{const _sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{try{if(u&&u.text&&!/^es/i.test(u.lang||""))u.text=spellFix(u.text)}catch(e){}_sp(u)}}catch(e){}
 function pickVoice(){try{VOICES=speechSynthesis.getVoices().filter(v=>v.lang&&/^en/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));let sv=null;try{sv=localStorage.getItem("en90voice")}catch(e){}
   voice=VOICES.find(v=>v.name===sv)||VOICES[0]||null;const s=document.getElementById("vsel");if(s)s.innerHTML=vOpts()}catch(e){}}
 const vOpts=()=>VOICES.map((v,i)=>`<option value="${i}"${v===voice?" selected":""}>${v.name}${i===0?" · recomendada":""}</option>`).join("")||"<option>Voz del sistema</option>";
 function setVoice(i){voice=VOICES[+i]||null;try{localStorage.setItem("en90voice",voice?voice.name:"")}catch(e){}say("Hello! Nice to meet you.")}
 function setRate(v){rate=+v;try{localStorage.setItem("en90rate",rate)}catch(e){}const o=document.getElementById("rout");if(o)o.textContent=rate.toFixed(2)}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t,slow,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.5:rate;if(pitch)u.pitch=pitch;speechSynthesis.speak(u)}catch(e){toast("Tu navegador no permite audio aquí.")}}
+let SAYID=0;function say(t,slow,pitch){try{speechSynthesis.cancel();const id=++SAYID;
+  const one=(x,r,cb)=>{const u=new SpeechSynthesisUtterance(x);u.lang="en-US";if(voice)u.voice=voice;u.rate=r;if(pitch)u.pitch=pitch;if(cb)u.onend=cb;speechSynthesis.speak(u)};
+  if(!slow){one(t,rate);return}
+  const w=String(t).replace(/\b([A-Z])-(?=[A-Z]\b)/g,"$1 ").split(/\s+/).filter(Boolean);
+  if(w.length<2){one(t,0.25,()=>{if(id===SAYID)setTimeout(()=>{if(id===SAYID)one(t,0.25)},900)});return}
+  let k=0;const nx=()=>{if(id!==SAYID||k>=w.length)return;one(w[k++],0.25,()=>setTimeout(nx,450))};nx()}catch(e){toast("Tu navegador no permite audio aquí.")}}
 let esVoice=null;
 function pickEs(){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang&&/^es/i.test(v.lang));const sc=v=>(/natural|online/i.test(v.name)?50:0)+(/google/i.test(v.name)?30:0)+(/es[-_](pe|us|mx|419)/i.test(v.lang)?10:0);esVoice=vs.sort((a,b)=>sc(b)-sc(a))[0]||null}catch(e){}}
 try{pickEs();speechSynthesis.addEventListener("voiceschanged",pickEs)}catch(e){}
@@ -1129,7 +1139,7 @@ function home(){
   <span class="mut">🗣️ Voz del profesor</span></div>
   <div class="bar" style="margin-top:10px"><i style="width:${n/ND*100}%"></i></div>
   <div class="row" style="margin-top:12px"><select id="vsel" onchange="setVoice(this.value)" style="flex:1;min-width:180px;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff">${vOpts()}</select><button class="btn sm" onclick="say('Welcome! Let\\'s start learning English.')">🔊 Probar</button></div>
-  <div class="row" style="margin-top:8px"><label class="mut">Velocidad</label><input type="range" min="0.5" max="1" step="0.05" value="${rate}" oninput="setRate(this.value)" style="flex:1"><b id="rout">${rate.toFixed(2)}</b></div>
+  <div class="row" style="margin-top:8px"><label class="mut">Velocidad</label><input type="range" min="0.3" max="1" step="0.05" value="${rate}" oninput="setRate(this.value)" style="flex:1"><b id="rout">${rate.toFixed(2)}</b></div>
   <div class="row" style="margin-top:12px"><button class="btn p" onclick="openDay(${nextDay()})">▶ Continuar: Día ${nextDay()+1}</button><button class="btn" onclick="verbs()">📚 Los 100 verbos</button><button class="btn" onclick="repaso()">🧠 Repaso</button><button class="btn" onclick="tips()">💡 Tips y trucos</button></div></div>`;
   h+=`<div class="card" style="border:2px solid #b9d3ee;background:#eef5fc;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>🧭 Día 0 · Introducción</b><div class="mut">Cómo suena el inglés: 12 claves de pronunciación</div></div><button class="btn p" onclick="intro()">Ver introducción →</button></div>`;
   LV.forEach(([nm,c,a,b])=>{h+=`<div class="lvl"><span class="dot" style="background:${c}"></span>${nm} · Días ${a+1}-${b}</div><div class="grid">`;
@@ -1216,7 +1226,7 @@ function sonido(){
   <div class="card note">Escucha cada ejemplo y <b>repítelo 3 veces en voz alta</b>, primero en lento.</div>`;
 }
 function sayList(slow){const ex=S2[cur].f.map(x=>x[1]);let k=0;try{speechSynthesis.cancel()}catch(e){}
-  const nx=()=>{if(k>=ex.length)return;const u=new SpeechSynthesisUtterance(ex[k++]);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.5:rate;u.onend=()=>setTimeout(nx,700);try{speechSynthesis.speak(u)}catch(e){}};nx()}
+  const nx=()=>{if(k>=ex.length)return;const u=new SpeechSynthesisUtterance(ex[k++]);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.25:rate;u.onend=()=>setTimeout(nx,700);try{speechSynthesis.speak(u)}catch(e){}};nx()}
 function practica(){
   const e=E[cur];
   sec("s-prac").innerHTML=`<div class="card"><h2>❓ Practice</h2><p class="mut" style="margin-top:0">Responde <b>en voz alta</b> antes de abrir la respuesta.</p>
@@ -1238,7 +1248,7 @@ function sayConj(){const v=D[cur].v;say(v[3].map((f,i)=>(/^(che|se|mi|ti|si|ci|v
 function exVerb(v,i){const j=(i+3)%6,f=v[3][j],pr=f.match(/^(che \w+|se \w+)\s/);return `<p class="hint">Ejemplo: para <b>${pr?pr[1]:P[j]}</b> escribes <span class="ej">${pr?f.slice(pr[0].length):f}</span></p>`}
 function otherW(it){const o=D[cur].w.filter(w=>w[0]!==it);return o[Math.floor(Math.random()*o.length)]}
 function vq(){
-  const v=D[cur].v,i=Math.floor(Math.random()*6),ans=v[3][i];
+  const v=D[cur].v;if(window.__vd!==cur||!window.__vo||!window.__vo.length){const o=shuf([0,1,2,3,4,5]);if(o[0]===window.__vl)o.push(o.shift());window.__vo=o;window.__vd=cur}const i=window.__vo.shift();window.__vl=i;const ans=v[3][i];
   const pref=ans.match(/^(che \w+|se \w+)\s/);const shown=pref?pref[1]:P[i];const target=pref?ans.slice(pref[0].length):ans;
   document.getElementById("vq").innerHTML=`<p style="margin-bottom:4px">Conjuga <b>${v[0]}</b> (${v[2]}) para: <b style="font-size:1.2rem">${shown}</b></p>${exVerb(v,i)}
   <input type="text" id="vin" placeholder="Escribe la forma…" autocomplete="off" onkeydown="if(event.key==='Enter')chkV()">${accBar("vin")}
@@ -1324,24 +1334,40 @@ function micUI(boxId,target,cb,lbl){if(REC){try{REC.abort()}catch(e){}REC=null}M
   <input type="text" id="mki" autocomplete="off" placeholder="Dicta aquí…" onkeydown="if(event.key==='Enter')micEval([this.value])"><div class="row" style="margin-top:8px"><button class="btn p" onclick="micEval([sec('mki').value])">Comprobar</button></div></div>
   ${MICBLOCK?"":`<button class="btn sm" style="margin-top:8px" onclick="micDict()">⌨️ Dictar con el teclado</button>`}`;}
 function micDict(msg){MICBLOCK=MICBLOCK||!!msg;const k=sec("mk");if(k)k.style.display="block";micMsg(msg||"")}
-function micToggle(){if(REC){try{REC.stop()}catch(e){}return}micStart()}
 const joinRes=arr=>arr.reduce((a,t)=>{t=(t||"").replace(/\s+/g," ").trim();if(!t)return a;const la=a.toLowerCase(),lt=t.toLowerCase();if(!a||lt.startsWith(la))return t;if(la.endsWith(lt)||la.startsWith(lt))return a;return a+" "+t},"");
+let MSTOP=false;
+function micToggle(){const b=sec("mb");if(b&&b.classList.contains("on")){MSTOP=true;try{REC?REC.stop():0}catch(e){}return}micStart()}
 function micStart(){if(!MIC)return;micMsg("");
   if(!SR){micDict("Tu navegador no permite el micrófono. Usa Chrome o el dictado del teclado.");return}
-  let finals=[],interim="",timer=null,done=false,heardAny=false;
-  try{try{speechSynthesis.cancel()}catch(e){}const r=new SR();REC=r;r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{try{r.stop()}catch(e){}},ms)};
-    const finish=()=>{if(done)return;done=true;clearTimeout(timer);REC=null;const h=sec("mh");if(h)h.textContent="";const txt=joinRes([...finals,interim]);
-      if(!txt){micSet("","🎤 Toca y habla");micMsg("No te escuché. Toca y habla otra vez.");return}micEval([txt])};
-    r.onstart=()=>{micSet("on",MIC.lbl);const h=sec("mh");if(h)h.textContent="Te escucho… al llenarse el botón termino solo";arm(8000)};
-    r.onresult=e=>{finals=[];interim="";for(let i=0;i<e.results.length;i++){const rs=e.results[i];if(rs.isFinal)finals.push(rs[0].transcript);else interim+=rs[0].transcript}heardAny=true;arm(2500);
-      const all=joinRes([...finals,interim]),h=sec("mh");if(h)h.textContent="🗣️ "+all;
-      const T=wds(MIC.target),Hh=wds(numWords(all)),m=T.filter(t=>Hh.some(x=>wsim(x,t)>=WT)).length,f=sec("mfl"),tx=sec("mtx");
+  let acc=[],finals=[],interim="",timer=null,done=false,started=false,fails=0,wd=null;const cap=Date.now()+40000,M0=MIC;MSTOP=false;
+  micSet("on","Abriendo micrófono…");const h0=sec("mh");if(h0)h0.textContent="Espera el sonido y habla.";
+  const now=()=>acc.concat(joinRes([...finals,interim])).filter(Boolean).join(" ").trim();
+  const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{MSTOP=true;try{REC&&REC.stop()}catch(e){}if(!REC)finish()},ms)};
+  const block=m=>{done=true;clearTimeout(timer);clearTimeout(wd);try{REC&&REC.abort()}catch(e){}REC=null;const h=sec("mh");if(h)h.textContent="";micSet("","🎤 Toca y habla");micDict(m)};
+  const finish=()=>{if(done)return;done=true;clearTimeout(timer);clearTimeout(wd);REC=null;const h=sec("mh");if(h)h.textContent="";const txt=acc.join(" ").trim();
+    if(!txt){micSet("","🎤 Toca y habla");micMsg("No te escuché. Toca y habla otra vez.");return}micEval([txt])};
+  const go=()=>{if(done)return;if(MIC!==M0){done=true;return}if(MSTOP){finish();return}let r;try{r=new SR()}catch(e){block("No se pudo abrir el micrófono. Usa el 🎤 de tu teclado en el cuadro de abajo.");return}
+    REC=r;r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;finals=[];interim="";let ok=false;
+    clearTimeout(wd);wd=setTimeout(()=>{if(!ok&&!done&&!acc.length)block("El micrófono no respondió. Revisa el permiso del micrófono en Chrome o usa el 🎤 de tu teclado abajo.")},6000);
+    r.onstart=()=>{ok=true;started=true;fails=0;clearTimeout(wd);micSet("on",MIC.lbl);const h=sec("mh");if(h&&!acc.length)h.textContent="Te escucho… tómate tu tiempo. Toca el botón cuando termines.";if(!acc.length)arm(12000)};
+    r.onresult=e=>{finals=[];interim="";for(let i=0;i<e.results.length;i++){const rs=e.results[i];if(rs.isFinal)finals.push(rs[0].transcript);else interim+=rs[0].transcript}arm(5000);
+      const all=now(),h=sec("mh");if(h)h.textContent="🗣️ "+all;
+      const T=wds(MIC.target),Hh=wds(numWords(spellIn(all))),m=T.filter(t=>Hh.some(x=>wsim(x,t)>=WT)).length,f=sec("mfl"),tx=sec("mtx");
       if(f)f.style.width=Math.round(m/Math.max(1,T.length)*100)+"%";if(tx)tx.textContent=`Escuchando… ${m} de ${T.length}`;
-      if(T.length&&m>=T.length){clearTimeout(timer);timer=setTimeout(()=>{try{r.stop()}catch(e){}},350)}};
-    r.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){done=true;REC=null;clearTimeout(timer);micSet("","🎤 Toca y habla");micDict("El micrófono está bloqueado aquí. Usa el 🎤 de tu teclado en el cuadro de abajo.")}};
-    r.onend=finish;r.start()}catch(e){REC=null;micDict("El micrófono está bloqueado aquí. Usa el 🎤 de tu teclado en el cuadro de abajo.")}}
-function micEval(alts){if(!MIC)return;alts=alts.filter(a=>a&&a.trim()).map(numWords);if(!alts.length)return;
+      if(T.length&&m>=T.length)arm(700)};
+    r.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error))block("El micrófono está bloqueado aquí. Usa el 🎤 de tu teclado en el cuadro de abajo.");
+      else if(e.error==="network")block("El reconocimiento de voz necesita internet. Usa el 🎤 de tu teclado abajo.")};
+    r.onend=()=>{if(done)return;const part=joinRes([...finals,interim]);if(part)acc.push(part);finals=[];interim="";REC=null;
+      if(!ok)fails++;if(fails>=3){if(acc.length)finish();else block("No se pudo abrir el micrófono. Usa el 🎤 de tu teclado abajo.");return}
+      if(!MSTOP&&Date.now()<cap)setTimeout(go,300);else finish()};
+    try{r.start()}catch(e){REC=null;if(acc.length)finish();else block("El micrófono está bloqueado aquí. Usa el 🎤 de tu teclado en el cuadro de abajo.")}};
+  try{speechSynthesis.cancel()}catch(e){}setTimeout(go,150)}
+const LREV={ay:"a",a:"a",bee:"b",be:"b",b:"b",see:"c",sea:"c",c:"c",dee:"d",d:"d",ee:"e",e:"e",ef:"f",f:"f",gee:"g",g:"g",aitch:"h",h:"h",eye:"i",i:"i",jay:"j",j:"j",kay:"k",k:"k",el:"l",l:"l",em:"m",m:"m",en:"n",n:"n",oh:"o",o:"o",pee:"p",p:"p",cue:"q",q:"q",ar:"r",are:"r",r:"r",ess:"s",s:"s",tee:"t",tea:"t",t:"t",you:"u",u:"u",vee:"v",v:"v",x:"x",ex:"x",why:"y",y:"y",zee:"z",zed:"z",z:"z"};
+const isSpell=t=>/\b[A-Z](-[A-Z])+\b/.test(t||"");
+function spellIn(h){if(!MIC||!isSpell(MIC.target))return h;const L=(MIC.target.match(/\b[A-Z](-[A-Z])+\b/)||[""])[0].replace(/-/g,"").toLowerCase();
+  const toks=String(h).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);if(toks.join("")===L)return L.split("").join(" ");
+  return toks.map(w=>LREV[w]||w).join(" ")}
+function micEval(alts){if(!MIC)return;alts=alts.filter(a=>a&&a.trim()).map(a=>numWords(spellIn(a)));if(!alts.length)return;
   const best=alts.reduce((b,a)=>wscore(a,MIC.target)>wscore(b,MIC.target)?a:b),sc=wscore(best,MIC.target),ok=sc>=(cur>=30?1:0.75);
   const wc=wordChips(best,MIC.target);micSet(ok?"ok":"bad",(ok?"✓ ":"✗ ")+wc.n+" de "+wc.t+" palabras bien");
   MIC.cb(ok,best,cmpHTML(best,MIC.target),sc)}
@@ -1398,7 +1424,7 @@ function conversacion(){
   <div class="row" style="margin-bottom:12px"><button class="btn p" onclick="playDialog()">▶ Reproducir diálogo</button><button class="btn" onclick="playDialog(1)">🐢 Lento</button>
   <button class="btn" onclick="showTr=!showTr;document.querySelectorAll('#dlg .es').forEach(e=>e.style.display=showTr?'':'none');this.textContent=(showTr?'Ocultar':'Mostrar')+' traducción'">${showTr?"Ocultar":"Mostrar"} traducción</button></div>
   <div id="dlg">${c.map(([it,es],i)=>{const B=i%2==1;return `<div class="w" id="cl${i}" style="margin:6px 0;${B?"margin-left:40px;background:#f3f8f5":"margin-right:40px"}">
-   <div><div class="mut" style="font-size:.75rem;font-weight:600">${B?"B":"A"}</div><div class="it">${it}</div><div class="es" style="${showTr?"":"display:none"}">${es}</div></div><span>${spk(it)}</span></div>`}).join("")}</div></div>
+   <div><div class="mut" style="font-size:.75rem;font-weight:600">${B?"B":"A"}</div><div class="it">${it}</div>${pronS(it)?`<div class="es" style="color:#0f7b4f;${showTr?"":"display:none"}">[${pronS(it)}]</div>`:""}<div class="es" style="${showTr?"":"display:none"}">${es}</div></div><span>${spk(it)}</span></div>`}).join("")}</div></div>
   <div class="card" id="rp"></div>`;
   rpIntro();
 }
@@ -1419,7 +1445,7 @@ function rpStep(){const c=D[cur].c,t=sec("rpt");if(!RP||!t)return;const tok=RP.t
     let done=false;const go=()=>{if(done||!RP||RP.tok!==tok)return;done=true;RP.k++;rpStep()};
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it);rpVoice(u,true);u.onend=()=>setTimeout(go,400);speechSynthesis.speak(u)}catch(e){}
     setTimeout(go,2500+it.length*120);return}
-  t.innerHTML=`<div class="bb turn"><small>🎤 TU TURNO · quieres decir «${es}»</small><div class="rd">${it}</div><div class="mut" style="font-size:.8rem">Léela en voz alta ${spk(it)}</div></div><div id="rmic2"></div><div id="ract2" class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" onclick="rpSkip()">Saltar →</button></div>`;
+  t.innerHTML=`<div class="bb turn"><small>🎤 TU TURNO · quieres decir «${es}»</small><div class="rd">${it}</div>${pronS(it)?`<div style="color:#0f7b4f;font-size:.95rem;margin-bottom:4px">[${pronS(it)}]</div>`:""}<div class="mut" style="font-size:.8rem">Léela en voz alta ${spk(it)}</div></div><div id="rmic2"></div><div id="ract2" class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" onclick="rpSkip()">Saltar →</button></div>`;
   micUI("rmic2",it,(ok,hd,cmp,sc)=>{if(!RP||RP.tok!==tok)return;sec("ms").innerHTML=cmp;RP.last=hd;
     if(sc>=1)setTimeout(()=>{if(!RP||RP.tok!==tok)return;rpSeguir(1)},2000);
     else{if(!ok)addErr("R",it,es,"se entendió «"+hd+"»");
@@ -1432,7 +1458,7 @@ function rpSkip(){const [it,es]=D[cur].c[RP.k];RP.bad++;addErr("R",it,es,"no se 
 function playDialog(slow){const c=D[cur].c;let k=0;try{speechSynthesis.cancel()}catch(e){}
   const nx=()=>{document.querySelectorAll('[id^="cl"]').forEach(e=>e.style.outline="");if(k>=c.length)return;
     const el=document.getElementById("cl"+k);if(el)el.style.outline="2px solid var(--oro)";
-    const u=new SpeechSynthesisUtterance(c[k][0]);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.5:rate;u.pitch=k%2?0.9:1.1;u.onend=()=>setTimeout(nx,600);k++;
+    const u=new SpeechSynthesisUtterance(c[k][0]);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.25:rate;u.pitch=k%2?0.9:1.1;u.onend=()=>setTimeout(nx,600);k++;
     try{speechSynthesis.speak(u)}catch(e){}};nx()}
 
 // ---------- ejercicio final ----------
@@ -1570,7 +1596,7 @@ function intro(){view="tips";try{if(USER)LS.set("en90intro_"+USER.u,"1")}catch(e
   <div class="card note"><b>Cómo funciona cada día:</b> 1) Sonido del día · 2) Vocabulario · 3) Gramática paso a paso · 4) Verbo del día · 5) Diálogo y juego de roles · 6) Práctica · 7) Ejercicios con nota. En <b>Pronunciar</b> y en el juego de roles toca 🎤 y habla: la página te dice palabra por palabra qué dijiste bien ✓ y qué debes corregir ✗. Usa <b>Google Chrome</b>.</div>
   ${INTRO.map(([t,x,ej])=>`<div class="card"><h2>${t}</h2><p style="line-height:1.6;margin-top:0">${x}</p><div class="vocab">${ej.map(([w,p])=>`<div class="w"><div><div class="it">${w}</div><div class="pr">[${p}]</div></div><span>${spk(w)} ${spkS(w)}</span></div>`).join("")}</div></div>`).join("")}
   <div class="row" style="justify-content:center;margin:20px 0"><button class="btn p" onclick="openDay(0)">▶ Empezar el Día 1</button></div>`;scrollTo(0,0)}
-function wordChips(heard,target){const H=wds(heard),ws=target.split(/\s+/).filter(w=>norm(w));let n=0;
+function wordChips(heard,target){const H=wds(heard),ws=target.replace(/\b([A-Za-z])-(?=[A-Za-z]\b)/g,"$1 ").split(/\s+/).filter(w=>norm(w));let n=0;
   const ch=ws.map(w=>{const ok=wds(w).every(p=>H.some(h=>wsim(h,p)>=WT));if(ok)n++;return `<span class="chip ${ok?"ok":"bad"}">${w.replace(/[.,!?;:¿¡]/g,"")} ${ok?"✓":"✗"}</span>`}).join("");
   return {n,t:ws.length,html:`<div class="wres"><small>TU RESPUESTA, PALABRA POR PALABRA · ${n} de ${ws.length} bien</small><div class="chips">${ch}</div></div>`}}
 

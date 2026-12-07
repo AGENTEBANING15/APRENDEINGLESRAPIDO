@@ -119,6 +119,15 @@ body.typing .fab,body.typing .idx{display:none!important}
 .modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:9}
 .modal .card{max-width:400px;text-align:center}
 @media(max-width:560px){.opts{grid-template-columns:1fr}h1{font-size:1.6rem}}
+.rcard{background:linear-gradient(135deg,#FFF9F2,#FFF3E6);border:1.5px solid #F6D7AE;border-radius:20px;padding:16px 16px 12px;margin:14px 0}
+.rtop{display:flex;align-items:center;gap:12px}.rbig{display:flex;align-items:center;gap:6px;font-size:2.4rem;line-height:1}.rbig span{color:#E0611A;font-weight:800;font-size:2.5rem}
+.rtt{font-weight:800;font-size:1.15rem;color:#1f2421}.rmsg{color:#6b6f6a;font-size:.95rem;line-height:1.3}
+.rrec{display:flex;flex-direction:column;align-items:center;color:#6b6f6a;font-size:.9rem}.rrec b{color:#1f2421;font-size:1.3rem}
+.rwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;text-align:center}.rd small{display:block;color:#6b6f6a;font-size:.8rem;margin-top:5px}
+.rc{position:relative;width:44px;height:44px;max-width:100%;aspect-ratio:1;border-radius:50%;margin:0 auto;background:#EEEDEB;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.rc b{position:relative;z-index:1;color:#5f5b55;font-size:1rem}.rc .rf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.75rem}
+.rc.on{background:#FCDDC4}.rc.on b,.rc.fz b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.35)}.rc.fz{background:#D6EEFC}
+.rc.td{border:2.5px solid #E0611A}
 </style>
 </head>
 <body>
@@ -1140,9 +1149,40 @@ const app=document.getElementById("app");
 let cur=0,mode="aprender",view="home";
 
 // ---------- inicio ----------
+// ---------- racha ----------
+const rK=k=>"en90r_"+k+"_"+(USER?USER.u:"");
+const rget=(k,d)=>{try{const v=JSON.parse(LS.get(rK(k)));return v==null?d:v}catch(e){return d}},rset=(k,v)=>LS.set(rK(k),JSON.stringify(v));
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return isoD(d)};
+const rSet=()=>new Set([...rget("days",[]),...rget("frozen",[])]);
+function rachaDesde(n){const a=rSet();let c=0;while(a.has(dAgo(n+c)))c++;return c}
+function racha(){return rSet().has(dAgo(0))?rachaDesde(0):rachaDesde(1)}
+function marcaHoy(){const a=rget("days",[]),h=dAgo(0);if(a.includes(h))return;a.push(h);rset("days",a.slice(-400));const r=racha();if(r>rget("best",0))rset("best",r)}
+function puedeRescatar(){const a=rSet();return !a.has(dAgo(0))&&!a.has(dAgo(1))&&rachaDesde(2)>=1&&rget("resc","")!==dAgo(1)}
+function rachaHTML(){
+  if(puedeRescatar()){const pr=rachaDesde(2);return `<div class="rcard" style="text-align:center"><div style="font-size:2.2rem;line-height:1.1">😢🔥</div><h3 style="margin:6px 0 2px">¡Se apagó tu racha de ${pr} día${pr>1?"s":""}!</h3><p class="mut" style="margin:0 0 12px">Recupérala respondiendo <b>5 preguntas</b> de repaso. Necesitas <b>4 buenas</b>.</p><button class="btn p" style="width:100%;background:#E8631C;border-color:#E8631C" onclick="rescate()">🔥 Recuperar mi racha</button><button class="btn sm" style="margin-top:8px;border:0;background:none" onclick="rset('resc',dAgo(1));home()">No, empezar de nuevo</button></div>`}
+  const r=racha(),best=Math.max(rget("best",0),r),a=new Set(rget("days",[])),fz=new Set(rget("frozen",[])),hoy=a.has(dAgo(0));
+  const t=new Date(),dw=(t.getDay()+6)%7,L=["L","M","M","J","V","S","D"];let w="";
+  for(let i=0;i<7;i++){const d=new Date(t);d.setDate(t.getDate()-dw+i);const k=isoD(d),isT=i===dw,on=a.has(k),f=fz.has(k);
+    w+=`<div class="rd"><div class="rc${on?" on":f?" fz":""}${isT?" td":""}">${on?'<span class="rf">🔥</span>':f?'<span class="rf">🧊</span>':""}<b>${d.getDate()}</b></div><small>${L[i]}</small></div>`}
+  return `<div class="rcard"><div class="rtop"><div class="rbig">🔥<span>${r}</span></div><div style="flex:1"><div class="rtt">${r} día${r===1?"":"s"} de racha</div><div class="rmsg">${hoy?"✅ ¡Ya estudiaste hoy! Vuelve mañana.":"⏰ Estudia hoy para no perder tu racha."}</div></div><div class="rrec">🏆 Récord<b>${best}</b></div></div><div class="rwk">${w}</div></div>`}
+function rescate(){const top=Math.max(1,Math.min(ND,Math.max(nextDay(),...Object.keys(done).map(k=>+k+1))));let pool=[];for(let i=0;i<top;i++)pool=pool.concat(D[i].w||[]);
+  pool=pool.filter(x=>x&&x[0]&&x[1]);q={items:shuf(pool).slice(0,5),k:0,ok:0,pool,resc:1};nextResc()}
+function nextResc(){if(q.k>=q.items.length){const ok=q.ok>=4;rset("resc",dAgo(1));
+    if(ok){const f=rget("frozen",[]);f.push(dAgo(1));rset("frozen",f);const r=racha();if(r>rget("best",0))rset("best",r)}
+    app.innerHTML=`<div class="rcard" style="text-align:center;margin-top:20px"><div style="font-size:2.6rem">${ok?"🔥🧊":"💪"}</div><h2 style="margin:6px 0">${ok?"¡Racha recuperada!":"Empecemos una racha nueva"}</h2><p class="mut">${q.ok} de 5 buenas.${ok?" El día que faltaste quedó congelado 🧊.":" Estudia hoy y vuelve a encender tu racha."}</p><button class="btn p" onclick="home()">Volver al inicio</button></div>`;
+    try{sayEs(ok?"¡Excelente! Recuperaste tu racha.":"No te preocupes. Empecemos una racha nueva.")}catch(e){}return}
+  const x=q.items[q.k],tipo=q.k%2,opts=shuf([x,...shuf(q.pool.filter(y=>y[0]!==x[0]&&y[1]!==x[1])).slice(0,3)]);
+  const bar=[0,1,2,3,4].map(i=>`<i style="flex:1;height:8px;border-radius:9px;background:${i<q.k?"#FF8A3D":i===q.k?"#FFC9A3":"#eee"}"></i>`).join("");
+  app.innerHTML=`<div class="rcard" style="margin-top:20px"><div class="row" style="justify-content:space-between"><b>🔥 Rescate de racha</b><span class="mut">Pregunta ${q.k+1} de 5 · ✅ ${q.ok}</span></div><div style="display:flex;gap:4px;margin:10px 0 14px">${bar}</div>
+  ${tipo?`<p class="mut" style="margin:0 0 6px">Escucha y elige qué significa:</p><button class="btn p" onclick="say('${esc(x[0])}')">🔊 Escuchar</button>`:`<p class="mut" style="margin:0 0 6px">¿Cómo se dice en inglés?</p><div style="font-size:1.5rem;font-weight:700">${x[1]}</div>`}
+  <div id="ropts" style="display:grid;gap:8px;margin-top:14px">${opts.map(o=>`<button class="btn" style="text-align:left" data-r="${o===x?1:0}" onclick="respResc(this)">${tipo?o[1]:o[0]}</button>`).join("")}</div><div class="fb" id="rfb"></div></div>`;
+  if(tipo)setTimeout(()=>say(x[0]),300)}
+function respResc(b){const ok=b.dataset.r==="1",bs=[...document.querySelectorAll("#ropts button")];bs.forEach(e=>{e.disabled=true;if(e.dataset.r==="1")e.style.cssText+=";background:#E1F5EE;border-color:#0f7b4f"});
+  if(ok)q.ok++;else b.style.cssText+=";background:#FCEBEB;border-color:#c8372d";const x=q.items[q.k],fb=document.getElementById("rfb");fb.className="fb "+(ok?"ok":"bad");fb.textContent=ok?"✓ ¡Bien!":"✗ Era: "+x[0]+" = "+x[1];say(x[0]);q.k++;setTimeout(nextResc,1600)}
 function home(){
   view="home";const n=Object.keys(done).length;
-  let h=`<div class="row" style="justify-content:space-between"><span class="mut">Welcome back, my friend <b style="color:var(--ink)">${nom()||(USER?USER.n:"")}</b>! 👋</span><button class="btn sm" onclick="logout()">⎋ Cerrar sesión</button></div><h1>🇺🇸 Inglés en 90 días</h1><p class="sub">Desde cero hasta el avanzado, como en el ICPNA: Básico (A1), Intermedio (A2) y Avanzado (B1). Inglés americano con gramática paso a paso, audio, escritura y corrección de pronunciación.</p>
+  let h=`<div class="row" style="justify-content:space-between"><span class="mut">Welcome back, my friend <b style="color:var(--ink)">${nom()||(USER?USER.n:"")}</b>! 👋</span><button class="btn sm" onclick="logout()">⎋ Cerrar sesión</button></div><h1>🇺🇸 Inglés en 90 días</h1><p class="sub">Desde cero hasta el avanzado, como en el ICPNA: Básico (A1), Intermedio (A2) y Avanzado (B1). Inglés americano con gramática paso a paso, audio, escritura y corrección de pronunciación.</p>${rachaHTML()}
   <div class="card"><div class="row" style="justify-content:space-between"><span class="score">Progreso: ${n}/${ND} días</span>
   <span class="mut">🗣️ Voz del profesor</span></div>
   <div class="bar" style="margin-top:10px"><i style="width:${n/ND*100}%"></i></div>
@@ -1287,7 +1327,7 @@ function addErr(t,it,es,ans){(ERR[cur]=ERR[cur]||{})[t+"|"+it]={t,it,es,ans:ans|
 function delErr(t,it){if(ERR[cur]){delete ERR[cur][t+"|"+it];errSave()}}
 const errList=()=>Object.values(ERR[cur]||{});
 const TIPO={L:["🎧","Escuchar"],W:["✍️","Escribir"],P:["🗣️","Pronunciar"],R:["🎭","Juego de roles"]};
-function endCard(title,again,next,nextLbl){const n=errList().length;
+function endCard(title,again,next,nextLbl){try{marcaHoy()}catch(e){}const n=errList().length;
   return `<div class="card" style="text-align:center"><h2>${title}</h2>${n?`<p class="mut">Tienes <b>${n}</b> ${n===1?"error guardado":"errores guardados"} para reforzar antes del ejercicio final.</p>`:""}
   <div class="row" style="justify-content:center"><button class="btn" onclick="${again}()">↺ Repetir</button>${next?`<button class="btn p" onclick="openDay(${cur},'${next}')">${nextLbl} →</button>`:""}</div></div>`}
 function nextL(){
@@ -1573,7 +1613,7 @@ const qKey=()=>"en90q_"+(USER?USER.u:"");
 function qLoad(){try{SQ=JSON.parse(LS.get(qKey())||"[]")}catch(e){SQ=[]}}
 function qSave(){if(USER)LS.set(qKey(),JSON.stringify(SQ))}
 const merge=a=>{if(a)Object.keys(a).forEach(k=>{if(!done[k]||a[k]>done[k])done[k]=a[k]});save()};
-function registrar(pct){
+function registrar(pct){try{marcaHoy()}catch(e){}
   if(pct>=70&&(!done[cur]||pct>done[cur]))done[cur]=pct;save();
   if(GS&&TOKEN){SQ.push([cur+1,D[cur].t,q.ok,q.items.length]);qSave();SQD=0;sync()}
 }

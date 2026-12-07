@@ -1337,7 +1337,7 @@ function wscore(heard,target){const H=wds(heard),T=wds(target);if(!T.length||!H.
   return T.filter(t=>H.some(h=>wsim(h,t)>=WT)).length/T.length}
 function cmpHTML(heard,target){const c=wordChips(heard,target),H=wds(heard);
   const miss=target.split(/\s+/).filter(w=>norm(w)&&!wds(w).every(p=>H.some(h=>wsim(h,p)>=WT))).map(w=>w.replace(/[^A-Za-z'’-]/g,""));
-  return c.html.replace("TU RESPUESTA","TU PRONUNCIACIÓN")+`<p class="mut" style="font-size:.85rem;margin:4px 0">Te escuché: «${heard}» ${spk(target)}</p>`+howCards(miss)}
+  return c.html.replace(/<small>[\s\S]*?<\/small>/,"").replace(/ [✓✗]<\/span>/g,"</span>")+howCards(miss)}
 function micMsg(t,c){const s=sec("ms");if(s)s.innerHTML=t?`<p class="fb ${c||"mut"}" style="text-align:center">${t}</p>`:""}
 function micSet(st,txt){const b=sec("mb");if(!b)return;b.className="micb"+(st?" "+st:"");b.innerHTML=st==="on"?`<span class="fl" id="mfl"></span><span class="tx"><span class="wv"><i></i><i></i><i></i><i></i></span> <span id="mtx">${txt}</span></span>`:txt}
 function micUI(boxId,target,cb,lbl){if(REC){try{REC.abort()}catch(e){}REC=null}MIC={target,cb,box:boxId,lbl:lbl||"¡Habla ahora!"};const b=sec(boxId);if(!b)return;
@@ -1681,6 +1681,13 @@ window.addEventListener("popstate",()=>{if(LEAVING)return;try{history.pushState(
   if(view==="day"||view==="tips"||view==="repaso"||view==="verbs"){try{speechSynthesis.cancel()}catch(e){}home()}else exitAsk()});
 window.addEventListener("beforeunload",e=>{if(USER&&!LEAVING){e.preventDefault();e.returnValue=""}});
 start();
+
+function fitInput(el){try{if(!el||!el.getBoundingClientRect)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,off=vv?vv.offsetTop:0;
+  const card=el.closest(".card")||el.parentElement,cr=card.getBoundingClientRect(),er=el.getBoundingClientRect();
+  let top=Math.max(cr.top,er.top-220),bottom=Math.min(cr.bottom,er.bottom+90);if(bottom-top>vh-16)top=bottom-(vh-16);
+  const y=window.scrollY+top-off-Math.max(8,(vh-(bottom-top))/2);window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}catch(e){}}
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&(t.tagName==="INPUT"&&!/^(button|checkbox|radio|range)$/i.test(t.type)||t.tagName==="TEXTAREA")){setTimeout(()=>fitInput(t),350);setTimeout(()=>fitInput(t),800)}});
+try{window.visualViewport&&visualViewport.addEventListener("resize",()=>{const t=document.activeElement;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))fitInput(t)})}catch(e){}
 </script>
 </body>
 </html>

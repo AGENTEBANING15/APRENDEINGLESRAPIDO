@@ -148,6 +148,10 @@ table.gt{table-layout:fixed}table.gt td{vertical-align:middle;word-wrap:break-wo
 #maxov .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#maxov .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:1.3rem;color:#888}
 #maxov .ask{display:flex;gap:8px;margin-top:10px}#maxov .ask input{flex:1}
 #maxov .pr{color:#0f7b4f;font-weight:700}
+.gl{display:grid;gap:8px}.gi{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;transition:box-shadow .3s}
+.gi b{display:block}.gi>div>span{color:var(--mut);font-size:.92rem;line-height:1.4;text-align:justify;display:block}.gi .pr{display:inline;font-family:inherit}.gic{flex:none;width:40px;height:40px;border-radius:10px;background:#F1EEE6;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.gi.hl{box-shadow:0 0 0 3px #F6C08A}.qbtn{border:1.5px solid #85B7EB;color:#185FA5;background:#fff;border-radius:14px;padding:1px 9px;font-weight:700;font-size:.85rem;cursor:pointer;flex:none}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -1221,7 +1225,8 @@ function home(){
   <div class="row" style="margin-top:12px"><select id="vsel" onchange="setVoice(this.value)" style="flex:1;min-width:180px;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff">${vOpts()}</select><button class="btn sm" onclick="say('Welcome! Let\\'s start learning English.')">🔊 Probar</button></div>
   <div class="row" style="margin-top:8px"><label class="mut">Velocidad</label><input type="range" min="0.3" max="1" step="0.05" value="${rate}" oninput="setRate(this.value)" style="flex:1"><b id="rout">${rate.toFixed(2)}</b></div>
   <div class="row" style="margin-top:12px"><button class="btn p" onclick="openDay(${nextDay()})">▶ Continuar: Día ${nextDay()+1}</button><button class="btn" onclick="verbs()">📚 Los 100 verbos</button><button class="btn" onclick="repaso()">🧠 Repaso</button><button class="btn" onclick="tips()">💡 Tips y trucos</button></div></div>`;
-  h+=`<div class="card" style="border:2px solid #b9d3ee;background:#eef5fc;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>🧭 Día 0 · Introducción</b><div class="mut">Cómo suena el inglés: 12 claves de pronunciación</div></div><button class="btn p" onclick="intro()">Ver introducción →</button></div>`;
+  h+=`<div class="card" style="border:2px solid #F6C08A;background:#FFF7EE;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>📖 Paso 1 · Cómo usar el curso</b><div class="mut">Qué hace cada botón: 🔊 🐢 [así se lee] 🎤 🦉</div></div><button class="btn" style="background:#E8631C;color:#fff;border-color:#E8631C" onclick="guia()">Ver guía →</button></div>`;
+  h+=`<div class="card" style="border:2px solid #b9d3ee;background:#eef5fc;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>🧭 Paso 2 · Día 0 · Introducción</b><div class="mut">Cómo suena el inglés: 12 claves de pronunciación</div></div><button class="btn p" onclick="intro()">Ver introducción →</button></div>`;
   LV.forEach(([nm,c,a,b])=>{h+=`<div class="lvl"><span class="dot" style="background:${c}"></span>${nm} · Días ${a+1}-${b}</div><div class="grid">`;
     for(let i=a;i<b;i++)h+=`<div class="day${i+1>MAXD?" locked":""}" style="--c:${c}" onclick="openDay(${i})">${done[i]?'<span class="ok">✓</span>':i+1>MAXD?'<span class="ok">🔒</span>':""}<b>Día ${i+1}</b><small>${D[i].t}</small><small>🔤 ${D[i].v[0]} · ${D[i].v[2].split(" ")[0]}</small></div>`;
     h+=`</div>`});
@@ -1247,7 +1252,7 @@ const SECS=[["s-aprender","Vocabulary","Vocabulario",()=>aprender()],["s-gram","
 const EXS=[["escuchar","🎧 Escuchar"],["escribir","✍️ Escribir"],["pronunciar","🗣️ Pronunciar"],["final","🏁 Ejercicio final"]];
 const sec=id=>document.getElementById(id);
 const goTo=id=>{const el=sec(id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"})};
-function openDay(i,m){if(i+1>MAXD){lockMsg(i);return}const same=view==="day"&&cur===i;cur=i;view="day";if(!same)renderDay();
+function openDay(i,m){if(i+1>MAXD){lockMsg(i);return}if(i===0&&!m&&USER&&!guiaVista()&&!LS.get("en90guiaask_"+USER.u)){LS.set("en90guiaask_"+USER.u,"1");setTimeout(()=>{const n=nom(),t1=`¡Hola${n?", "+n:""}!`,t2="Antes de empezar, es importante que veas el Paso 1: Cómo usar el curso. Ahí te explico qué hace cada botón.";maxSheet(`<div class="bub">👋 <b>${t1}</b><br>${t2}</div><div class="mb"><button class="btn" style="background:#E8631C;color:#fff;border-color:#E8631C" onclick="maxClose();guia()">📖 Ir a la guía</button><button class="btn" onclick="maxClose()">Seguir a la clase 1</button></div>`);maxSay([["es",t1],["es",t2]])},400)}const same=view==="day"&&cur===i;cur=i;view="day";if(!same)renderDay();
   const ex={escuchar,escribir,pronunciar,final}[m];
   if(ex){ex();document.querySelectorAll("[data-ex]").forEach(b=>b.classList.toggle("on",b.dataset.ex===m));goTo("s-ex")}
   else if(m){const id={sonido:"s-sonido",aprender:"s-aprender",gramatica:"s-gram",verbo:"s-verbo",conversacion:"s-conv",practica:"s-prac"}[m];if(id)goTo(id)}
@@ -1261,7 +1266,7 @@ function renderDay(){
    <span class="row">${cur>0?`<button class="btn sm" onclick="openDay(${cur-1})">‹ Día ${cur}</button>`:""}${cur<ND-1?`<button class="btn sm" onclick="openDay(${cur+1})">Día ${cur+2} ›</button>`:""}</span></div>
    <p class="eyebrow"><span class="dot" style="display:inline-block;background:${L[1]}"></span> Día ${cur+1} de 90 · ${L[0]}</p>
    <h1 style="margin-top:4px">${d.t}</h1><p class="sub">🎯 <b>Objetivo:</b> ${E[cur].g}</p>
-   <div id="idx" class="idx" hidden>${SECS.map((s,i)=>`<button data-s="${s[0]}" onclick="idxGo('${s[0]}')">${i+1} · ${s[2]}</button>`).join("")}<button data-s="s-ex" onclick="idxGo('s-ex')">7 · Ejercicios</button><button class="up" onclick="idxGo()">↑ Volver arriba</button></div>
+   <div id="idx" class="idx" hidden>${SECS.map((s,i)=>`<button data-s="${s[0]}" onclick="idxGo('${s[0]}')">${i+1} · ${s[2]}</button>`).join("")}<button data-s="s-ex" onclick="idxGo('s-ex')">7 · Ejercicios</button><button onclick="idxToggle(false);guia()">📖 Cómo usar el curso</button><button class="up" onclick="idxGo()">↑ Volver arriba</button></div>
    <button id="fab" class="fab" aria-label="Índice" onclick="idxToggle()">☰</button>
    ${SECS.map((s,i)=>`<section class="blk"><h3 class="sec" id="${s[0]}h">${i+1} · <i>${s[1]}</i> <small>${s[2]}</small></h3><div id="${s[0]}"></div></section>`).join("")}
    <section class="blk" id="s-ex"><h3 class="sec">7 · <i>Test yourself</i> <small>Ejercicios con nota</small></h3>
@@ -1277,7 +1282,7 @@ const pane=()=>document.getElementById("pane");
 
 function aprender(){
   const d=D[cur];
-  sec("s-aprender").innerHTML=`<div class="card"><h2>Vocabulario (${d.w.length} palabras)</h2><p class="mut" style="margin-top:0">🔊 normal · 🐢 lento · <span class="pr">[así se lee]</span> para un hispanohablante</p><div class="vocab">${d.w.map(([it,es])=>`<div class="w"><div><div class="it">${it}${pron(it)?` <span class="pr">[${pron(it)}]</span>`:""}</div><div class="es">${es}</div></div><span>${spk(it)} ${spkS(it)}</span></div>`).join("")}</div>
+  sec("s-aprender").innerHTML=`<div class="card"><div class="hrow"><h2>Vocabulario (${d.w.length} palabras)</h2>${qb("g-voz")}</div><div class="vocab">${d.w.map(([it,es])=>`<div class="w"><div><div class="it">${it}${pron(it)?` <span class="pr">[${pron(it)}]</span>`:""}</div><div class="es">${es}</div></div><span>${spk(it)} ${spkS(it)}</span></div>`).join("")}</div>
   <button class="btn" style="margin-top:12px" onclick="playAll()">▶ Escuchar todas</button></div>
   <div class="card"><h2>Frases útiles (${d.f.length})</h2><div class="frs">${d.f.map(([it,es])=>frase(it,es)).join("")}</div></div>
   <div class="card note">💡 ${d.n}</div>`;
@@ -1465,8 +1470,7 @@ function pronunciar(){q={items:shuf([...shuf(D[cur].w).slice(0,8),...shuf(D[cur]
 function nextP(){
   if(q.k>=q.items.length){pane().innerHTML=endCard(`¡Práctica terminada! ${q.ok}/${q.items.length} bien pronunciadas`,"pronunciar","final","Ir al Ejercicio final");return}
   const x=q.items[q.k],p=pron(x[0]);
-  pane().innerHTML=`<div class="card" style="text-align:center"><p class="mut" style="margin-bottom:4px">Palabra ${q.k+1}/${q.items.length} · 1) Escucha  2) Toca 🎤 y dila en voz alta</p>
-  <p class="hint">Ejemplo: escuchas <i>hello</i>, tocas 🎤 y dices <span class="ej">hello</span></p>
+  pane().innerHTML=`<div class="card" style="text-align:center"><div class="hrow"><b>🗣️ Pronunciar · ${q.k+1}/${q.items.length}</b>${qb("g-mic")}</div>
   <div class="big">${x[0]}</div><p class="mut">${x[1]}${p?` · <span class="pr">[${p}]</span>`:""}</p>
   <div class="row" style="justify-content:center;margin-bottom:12px"><button class="btn" onclick="say('${esc(x[0])}')">🔊 Escuchar</button><button class="btn" onclick="say('${esc(x[0])}',1)">🐢 Lento</button></div>
   <div id="pmic"></div><div id="pact" class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" onclick="pNext(false)">Saltar →</button></div></div>`;
@@ -1518,8 +1522,7 @@ function conversacion(){
   rpIntro();
 }
 function rpIntro(){const r=sec("rp");if(!r)return;
-  r.innerHTML=`<h2>🎭 Juego de roles</h2><p style="margin:0">Se abre la conversación: la otra persona habla y, en tu turno, <b>tú hablas con el 🎤</b> para que la conversación siga.</p>
-  <p class="hint">Ejemplo: A dice «Hi! How are you?» → tú tocas 🎤 y dices <span class="ej">Fine, thanks. And you?</span></p>
+  r.innerHTML=`<div class="hrow"><h2>🎭 Juego de roles</h2>${qb("g-rol")}</div><p class="mut" style="margin:0">Habla con el 🎤 en tu turno.</p>
   <div class="row" style="margin-top:10px"><button class="btn g" onclick="rpStart('B')">▶ Empezar: yo soy B</button><button class="btn" onclick="rpStart('A')">Yo soy A</button></div>`}
 function rpStart(me){RP={me,k:0,ok:0,bad:0,tok:Date.now()};const r=sec("rp");
   r.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>🎭 Tú eres ${me}</b><button class="btn sm" onclick="RP=null;try{speechSynthesis.cancel()}catch(e){};rpIntro()">Salir</button></div>
@@ -1607,6 +1610,23 @@ function chkFT(){if(window.__fdone){nextF();return}const g=document.getElementBy
   const ok=alts.some(a=>norm(a)===norm(g));fNext(ok,(ok?"✓ Correct! ":"✗ Correcto: ")+t,t.replace(/\/[ae]$/,""))}
 
 
+
+// ---------- guía: cómo usar el curso ----------
+const GUIA=[["g-voz","🔊","Normal","Escucha la palabra o frase a velocidad normal."],["g-lento","🐢","Lento","Escúchala despacio, palabra por palabra."],
+ ["g-pron","<span style='color:#185FA5;font-size:.8rem;font-weight:700'>[ ]</span>","Así se lee","Cómo suena el inglés, escrito para un hispanohablante: <span class='pr'>liter [líter]</span>. La parte con tilde se dice más fuerte."],
+ ["g-mic","🎤","Pronunciar","Escucha, toca 🎤 y dila en voz alta. Las palabras en verde las dijiste bien; las rojas, por mejorar. Ejemplo: escuchas <i>hello</i>, tocas 🎤 y dices <i>hello</i>."],
+ ["g-rol","🎭","Juego de roles","La otra persona habla y, en tu turno, respondes con el 🎤 para que la conversación siga. Ejemplo: A dice «Hi! How are you?» y tú dices «Fine, thanks. And you?»."],
+ ["g-ex","✍️","Ejercicios","Escuchar, Escribir, Pronunciar y Ejercicio final. Con 70% o más en el Ejercicio final, apruebas el día. Con la tecla Siguiente del teclado compruebas y avanzas."],
+ ["g-max","🦉","Max","Tócalo abajo a la izquierda y pregúntale cómo se dice o se pronuncia una palabra de tus clases."]];
+const guiaVista=()=>!!(USER&&LS.get("en90guia_"+USER.u));
+function guia(at){view="guia";app.innerHTML=`<button class="btn sm" onclick="home()">← Plan</button><h1 style="margin-top:8px">📖 Cómo usar el curso</h1><p class="sub">Léelo una vez. Siempre puedes volver desde el menú ☰ o tocando ❓.</p>
+  <div class="gl">${GUIA.map(([id,ic,t,d])=>`<div class="gi" id="${id}"><div class="gic">${ic}</div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
+  <button class="btn g" style="width:100%;margin-top:12px;justify-content:center;padding:14px" onclick="guiaOk()">✅ Entendido</button>`;
+  if(at){setTimeout(()=>{const e=sec(at);if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("hl");setTimeout(()=>e.classList.remove("hl"),1800)}},80)}else scrollTo(0,0)}
+function guiaOk(){try{if(USER)LS.set("en90guia_"+USER.u,"1")}catch(e){}const n=nom(),t1=`¡Muy bien${n?", "+n:""}! Ahora ya puedes empezar el curso.`,t2="Empieza por la Pronunciación, en el Día 0, para que sepas algunos tips de cómo pronunciar las palabras en inglés.",t3="¡Mucha suerte y concentración!";
+  maxSheet(`<div class="bub">🎉 <b>${t1}</b><br>${t2}<br><b>${t3}</b></div><div class="mb"><button class="btn" style="background:#185FA5;color:#fff;border-color:#185FA5" onclick="maxClose();intro()">🧭 Ir a Pronunciación · Día 0</button><button class="btn" onclick="maxClose();home()">Ir al inicio</button></div>`);maxSay([["es",t1],["es",t2],["es",t3]])}
+const qb=id=>`<button class="qbtn" aria-label="Ayuda" onclick="guia('${id}')">❓</button>`;
+
 // ---------- Max ----------
 const MAXSVG=`<svg viewBox="0 0 120 130" width="__W" height="__H" aria-hidden="true"><path d="M22 30 L38 44 L20 50 Z M98 30 L82 44 L100 50 Z" fill="#23407A"/><ellipse cx="60" cy="78" rx="44" ry="48" fill="#2F5BA8"/><ellipse cx="60" cy="92" rx="27" ry="30" fill="#DCE9FA"/><path d="M46 86 q4 4 8 0 M58 92 q4 4 8 0 M50 100 q4 4 8 0 M62 106 q4 4 8 0" stroke="#A9C3E8" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="42" cy="60" r="17" fill="#fff"/><circle cx="78" cy="60" r="17" fill="#fff"/><circle cx="44" cy="62" r="8" fill="#1F2430"/><circle cx="76" cy="62" r="8" fill="#1F2430"/><circle cx="47" cy="59" r="2.6" fill="#fff"/><circle cx="79" cy="59" r="2.6" fill="#fff"/><circle cx="42" cy="60" r="19" fill="none" stroke="#1F2430" stroke-width="3.2"/><circle cx="78" cy="60" r="19" fill="none" stroke="#1F2430" stroke-width="3.2"/><path d="M61 60 h-2" stroke="#1F2430" stroke-width="3.2"/><path d="M54 70 L60 80 L66 70 Z" fill="#F2A33A"/><path d="M16 86 q-10 14 4 30 M104 86 q10 14 -4 30" stroke="#23407A" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M46 122 h10 M64 122 h10" stroke="#F2A33A" stroke-width="5" stroke-linecap="round"/><path d="M34 22 L60 12 L86 22 L60 32 Z" fill="#1F2430"/><path d="M48 27 v8 q12 6 24 0 v-8" fill="#1F2430"/><path d="M86 22 v12" stroke="#E8631C" stroke-width="2.5"/><circle cx="86" cy="36" r="3" fill="#E8631C"/></svg>`;
 const maxImg=(w,h)=>MAXSVG.replace("__W",w).replace("__H",h);
@@ -1628,8 +1648,8 @@ function sayEsSoon(parts){if(navigator.userActivation&&!navigator.userActivation
 // bienvenida (8)
 function maxWelcome(){try{if(sessionStorage.getItem("en90w"))return;sessionStorage.setItem("en90w","1")}catch(e){}
   const n=nom(),nd=nextDay(),nuevo=!Object.keys(done).length,r=typeof racha==="function"?racha():0;
-  if(nuevo){const t1=`¡Hola${n?", "+n:""}! Soy Max y seré tu guía en este curso.`,t2="Cuando tengas una duda, tócame en la esquina y pregúntame. Empecemos con la clase 1.";
-    maxSheet(`<div class="bub">👋 <b>${t1}</b><br>${t2}</div><div class="mb"><button class="btn g" onclick="maxClose();openDay(0)">▶ Empezar clase 1</button><button class="btn" onclick="maxClose()">Ir al inicio</button></div>`);sayEsSoon([["es",t1],["es",t2]]);return}
+  if(nuevo&&!guiaVista()){const t1=`¡Hola${n?", "+n:""}! Soy Max y seré tu guía en este curso.`,t2="Cuando tengas una duda, tócame en la esquina y pregúntame. Empecemos por el Paso 1: Cómo usar el curso.";
+    maxSheet(`<div class="bub">👋 <b>${t1}</b><br>${t2}</div><div class="mb"><button class="btn" style="background:#E8631C;color:#fff;border-color:#E8631C" onclick="maxClose();guia()">📖 Ir a la guía</button><button class="btn" onclick="maxClose()">Cerrar</button></div>`);sayEsSoon([["es",t1],["es",t2]]);return}
   const t1=`¡Hola${n?", "+n:""}! Qué gusto que vuelvas.`,t2=`Nos quedamos en la clase ${nd+1}.`,t3=r>0?`Llevas ${r} día${r>1?"s":""} de racha.`:"";
   maxSheet(`<div class="bub">👋 <b>${t1}</b><br>${t2}${t3?`<br>🔥 ${t3}`:""}</div><div class="mb"><button class="btn g" onclick="maxClose();openDay(${nd})">▶ Continuar clase ${nd+1}</button><button class="btn" onclick="maxClose()">Ir al inicio</button></div>`);
   sayEsSoon([["es",t1],["es",t2],["es",t3]])}
@@ -1731,7 +1751,7 @@ async function doLogin(){
     if(x&&x.ok){if(r)LS.set("en90tk",x.token);entrar(x,x.token)}else{m.textContent=x.msg||"Usuario o contraseña incorrectos";b.textContent="Ingresar";b.disabled=false}}
   catch(e){m.textContent="No hay conexión con el servidor. Intenta otra vez.";b.textContent="Ingresar";b.disabled=false}
 }
-function entrar(r,tk){USER={u:r.u,n:r.nombre};MAXD=GS?Math.max(1,Math.min(90,Number(r.maxDia)||1)):90;errLoad();TOKEN=tk;let loc={};try{loc=JSON.parse(LS.get("en90_"+r.u)||"{}")}catch(e){}done=loc;merge(r.avance);qLoad();setTimeout(sync,1500);if(!Object.keys(done).length&&!LS.get("en90intro_"+r.u))intro();else home();maxFab(true);setTimeout(maxWelcome,300)}
+function entrar(r,tk){USER={u:r.u,n:r.nombre};MAXD=GS?Math.max(1,Math.min(90,Number(r.maxDia)||1)):90;errLoad();TOKEN=tk;let loc={};try{loc=JSON.parse(LS.get("en90_"+r.u)||"{}")}catch(e){}done=loc;merge(r.avance);qLoad();setTimeout(sync,1500);if(!Object.keys(done).length&&!LS.get("en90guia_"+r.u))guia();else home();maxFab(true);setTimeout(maxWelcome,300)}
 function logout(){try{maxClose(true);maxFab(false)}catch(e){}clearTimeout(SQT);SQ=[];if(GS&&TOKEN)srv("logout",TOKEN).catch(()=>{});LS.del("en90tk");LS.del("en90user");USER=null;TOKEN=null;done={};showLogin()}
 async function start(){
   const tk=LS.get("en90tk");

@@ -1431,7 +1431,7 @@ function spellIn(h){if(!MIC||!isSpell(MIC.target))return h;const L=(MIC.target.m
   const toks=String(h).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);if(toks.join("")===L)return L.split("").join(" ");
   return toks.map(w=>LREV[w]||w).join(" ")}
 const HOMO=[["your","you're","yore","ur","yor","you are"],["their","there","they're"],["our","hour","are"],["to","two","too"],["for","four","fore"],["know","no"],["right","write"],["see","sea"],["hear","here"],["buy","by","bye"],["eight","ate"],["one","won"],["i","eye"],["its","it's"],["new","knew"],["meet","meat"],["week","weak"],["son","sun"],["wear","where"],["red","read"],["hi","high"],["whole","hole"]];
-function homoFix(h){if(!MIC)return h;const T=wds(MIC.target);let out=" "+String(h).toLowerCase()+" ";HOMO.forEach(g=>{const t=g.find(w=>T.includes(w.replace(/'/g,"")) || T.includes(w));if(!t)return;g.forEach(v=>{if(v!==t)out=out.replace(new RegExp(" "+v.replace(/'/g,"['’]?")+"(?= )","g")," "+t)})});return out.trim()}
+function homoFix(h){if(!MIC)return h;const T=wds(MIC.target);let out=" "+String(h).toLowerCase()+" ";HOMO.forEach(g=>{const RAW=" "+String(MIC.target).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g," ")+" ",inT=g.filter(w=>T.includes(w)||RAW.includes(" "+w+" "));if(inT.length!==1)return;const t=inT[0];g.forEach(v=>{if(v!==t)out=out.replace(new RegExp(" "+v.replace(/'/g,"['’]?")+"(?= )","g")," "+t)})});return out.trim()}
 function micEval(alts){if(!MIC)return;alts=alts.filter(a=>a&&a.trim()).map(a=>numWords(spellIn(homoFix(a))));if(!alts.length)return;
   const best=alts.reduce((b,a)=>wscore(a,MIC.target)>wscore(b,MIC.target)?a:b),sc=wscore(best,MIC.target),ok=sc>=(cur>=30?1:0.75);
   const wc=wordChips(best,MIC.target);micSet(ok?"ok":"bad",(ok?"✓ ":"✗ ")+wc.n+" de "+wc.t+" palabras bien");
@@ -1509,7 +1509,7 @@ function rpStep(){const c=D[cur].c,t=sec("rpt");if(!RP||!t)return;const tok=RP.t
   if(!mine(RP.k)){t.innerHTML=`<p class="mut" style="text-align:center">🔊 Escucha…</p>`;bubble((RP.me==="B"?"A":"B")+" 🔊",it+`<div class="es">${es}</div>`,"other");
     let done=false;const go=()=>{if(done||!RP||RP.tok!==tok)return;done=true;RP.k++;rpStep()};
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it);rpVoice(u,true);u.onend=()=>setTimeout(go,400);speechSynthesis.speak(u)}catch(e){}
-    setTimeout(go,2500+it.length*120);return}
+    setTimeout(go,(2500+it.length*120)/Math.max(0.25,Math.min(1,rate)));return}
   t.innerHTML=`<div class="bb turn"><small>🎤 TU TURNO · quieres decir «${es}»</small><div class="rd">${it}</div>${pronS(it)?`<div style="color:#0f7b4f;font-size:.95rem;margin-bottom:4px">[${pronS(it)}]</div>`:""}<div class="mut" style="font-size:.8rem">Léela en voz alta ${spk(it)} ${spkS(it)}</div></div><div id="rmic2"></div><div id="ract2" class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" onclick="rpSkip()">Saltar →</button></div>`;
   micUI("rmic2",it,(ok,hd,cmp,sc)=>{if(!RP||RP.tok!==tok)return;sec("ms").innerHTML=cmp;RP.last=hd;
     if(sc>=1)setTimeout(()=>{if(!RP||RP.tok!==tok)return;rpSeguir(1)},2000);

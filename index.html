@@ -1647,20 +1647,28 @@ function maxTop(){let t=Math.max(cur||0,nextDay());Object.keys(done).forEach(k=>
 function maxLex(){const L=[],top=maxTop();for(let i=0;i<=top;i++){const d=D[i];
     (d.w||[]).forEach(([en,es])=>L.push({en,es,day:i,k:"w"}));(d.f||[]).forEach(([en,es])=>L.push({en,es,day:i,k:"f"}));
     ((G[i]&&G[i].ej)||[]).forEach(([en,es])=>L.push({en,es,day:i,k:"f"}));(d.c||[]).forEach(([en,es])=>L.push({en,es,day:i,k:"f"}))}return L}
-const MXSTOP=/\b(hola|oye|max|una|consulta|pregunta|dime|por|favor|como|se|pronuncia|pronunciaba|pronuncio|dice|decia|escribe|que|significa|quiere|decir|la|el|los|las|un|palabra|frase|numero|en|ingles|espanol|traduce|traducir|de|me|puedes|podrias|ayudar|y)\b/g;
-function maxTerm(q){return deac(q).replace(/[¿?¡!.,;:"«»]/g," ").replace(MXSTOP," ").replace(/\s+/g," ").trim()}
-function maxRaw(q0){return deac(q0).replace(/[¿?¡!.,;:"«»]/g," ").replace(/\b(max|oye|hola|una consulta|por favor|en ingles|en espanol)\b/g," ").replace(/^.*?\b(pronuncia|pronunciaba|pronuncio|dice|decia|significa|escribe|traduce|traducir)\b/,"").replace(/^\s*(la palabra|la frase|el numero|el|la)\s+/,"").replace(/\s+/g," ").trim()}
+const MXSTOP=/\b(oye|max|una|consulta|pregunta|dime|por|favor|como|se|pronuncia|pronunciaba|pronuncio|dice|decia|escribe|que|significa|quiere|decir|la|el|los|las|un|palabra|frase|numero|en|ingles|espanol|traduce|traducir|de|me|puedes|podrias|ayudar|y)\b/g;
+function maxTerm(q){return deac(q).replace(/^\s*(hola|oye)\s+max\b/,"").replace(/[¿?¡!.,;:"«»]/g," ").replace(MXSTOP," ").replace(/\s+/g," ").trim()}
+function maxRaw(q0){return deac(q0).replace(/[¿?¡!.,;:"«»]/g," ").replace(/^\s*(hola|oye)\s+max\b/," ").replace(/\b(max|oye|una consulta|por favor|en ingles|en espanol|en el ingles)\b/g," ").replace(/^.*?\b(pronuncia|pronunciaba|pronuncio|dice|decia|significa|escribe|traduce|traducir)\b/,"").replace(/^\s*(la palabra|la frase|el numero|el|la)\s+/,"").replace(/\s+/g," ").trim()}
 function maxFind(qs){const L=maxLex();let best=null,cands=[];
   for(const q0 of qs){const q=maxTerm(q0),qr=maxRaw(q0);if(!q&&!qr)continue;const qn=typeof numWords==="function"?deac(numWords(qr||q)):q;
     for(const e of L){const en=deac(e.en).replace(/[.,!?]/g,"").replace(/\s+/g," ").trim(),ess=deac(e.es).split(/\s*[\/(),;]\s*/).map(x=>x.replace(/^(el|la|los|las|un|una)\s+/,"").replace(/[.¿?¡!]/g,"").trim()).filter(Boolean),esFull=deac(e.es).replace(/[.¿?¡!,]/g,"").replace(/\s+/g," ").trim();
       if(en===qr||en===q||en===qn||(q&&maxTerm(e.en)===q&&q.length>2))return {hit:e,by:"en"};if(ess.includes(qr)||ess.includes(q)||esFull===qr||(q&&maxTerm(e.es)===q&&q.length>2))return {hit:e,by:"es"}}
-    for(const e of L){if(e.k!=="w")continue;const en=deac(e.en),sc=Math.max(wsim(en,q),wsim(en,qn),...deac(e.es).split(/\s*[\/(),;]\s*/).map(x=>wsim(x.trim(),q)));cands.push([sc,e])}}
+    const tok=(qr||q).split(" ");if(tok.length===1&&tok[0].length>1){const w=tok[0];for(const e of L){const ws=deac(e.en).replace(/[^a-z' ]/g," ").split(/\s+/);if(ws.includes(w)){const orig=(e.en.match(new RegExp("\\b"+w+"\\b","i"))||[w])[0];return {hit:{en:orig,es:null,day:e.day,k:"t",ctx:[e.en,e.es]},by:"en"}}}}
+    for(const e of L){if(e.k!=="w")continue;const en=deac(e.en),pr=deac(pron(e.en)||""),sc=Math.max(wsim(en,q),wsim(en,qn),pr?wsim(pr,q):0,pr?wsim(pr,qr):0,...deac(e.es).split(/\s*[\/(),;]\s*/).map(x=>wsim(x.trim(),q)));cands.push([sc,e])}}
+  {const qq=qs.map(x=>maxRaw(x)).filter(x=>x&&!/\s/.test(x));let tb=null;if(qq.length){const seenT=new Set();for(const e of L){for(const w of deac(e.en).replace(/[^a-z' ]/g," ").split(/\s+/)){if(w.length<3||seenT.has(w))continue;seenT.add(w);const pr=deac(pron(w)||"");let sc=0;for(const x of qq)sc=Math.max(sc,wsim(w,x),pr?wsim(pr,x):0);if(sc>=0.86&&(!tb||sc>tb[0]))tb=[sc,w,e]}}}
+   if(tb&&!(cands.length&&Math.max(...cands.map(c=>c[0]))>=tb[0])){const e=tb[2],orig=(e.en.match(new RegExp("\\b"+tb[1]+"\\b","i"))||[tb[1]])[0];const v=L.find(x=>x.k==="w"&&deac(x.en)===tb[1]);return v?{hit:v,by:"en"}:{hit:{en:orig,es:null,day:e.day,k:"t",ctx:[e.en,e.es]},by:"en"}}}
   cands.sort((a,b)=>b[0]-a[0]);const seen=new Set(),top=[];for(const [sc,e] of cands){if(sc<0.5||seen.has(e.en))continue;seen.add(e.en);top.push([sc,e]);if(top.length>=3)break}
   if(top.length&&top[0][0]>=0.86&&(!top[1]||top[0][0]-top[1][0]>0.08))return {hit:top[0][1],by:"en"};
   return {sug:top.map(x=>x[1])}}
 function maxExample(e){if(e.k!=="w")return null;const re=new RegExp("\\b"+e.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"),d=D[e.day];
   const pool=[...(d.f||[]),...((G[e.day]&&G[e.day].ej)||[]),...(d.c||[])];return pool.find(([en])=>re.test(en)&&en.split(" ").length<=9)||null}
-function maxAnswer(e,by,slow){MXLAST={e,by};const p=(e.en.trim().split(/\s+/).length>1&&typeof pronS==="function"&&pronS(e.en))||pron(e.en)||e.en,ex=maxExample(e),frase=e.en.trim().split(/\s+/).length>1,dn=e.day+1;
+function maxAnswer(e,by,slow){MXLAST={e,by};
+  if(e.k==="t"){const p=pron(e.en)||e.en,dn=e.day+1,[cen,ces]=e.ctx;try{(ERR[e.day]=ERR[e.day]||{})["M|"+cen]={t:"M",it:cen,es:ces,ans:"le preguntaste a Max por «"+e.en+"»"};errSave()}catch(x){}
+    maxBody(`<div class="bub">La palabra <b>${e.en}</b> se pronuncia <span class="pr">«${p}»</span>.<br>La viste en la frase: <i>${cen}</i> · ${ces}<br><span class="mut">📅 La aprendiste en la clase ${dn}.</span><br><b>¿Entendiste?</b><div class="row" style="margin-top:6px">${spk(e.en)}${spkS(e.en)}</div></div>
+     <div class="mb"><button class="btn g" onclick="maxOk()">👍 Sí, gracias</button><button class="btn" style="border-color:#E8631C;color:#E8631C" onclick="maxAnswer(MXLAST.e,MXLAST.by,1)">🔁 Repítelo</button></div>
+     <div style="text-align:center;margin-top:8px"><button class="btn sm" onclick="maxClose();openDay(${e.day})">Ir a la clase ${dn}</button></div>`);
+    maxSay([["es","La palabra"],["en",e.en],["es","se pronuncia"],["en",e.en],["es","Y la viste en la frase"],["en",cen],["es",`que significa ${ces}`],["es",`La aprendiste en la clase ${dn}. ¿Entendiste?`]],slow);return}const p=(e.en.trim().split(/\s+/).length>1&&typeof pronS==="function"&&pronS(e.en))||pron(e.en)||e.en,ex=maxExample(e),frase=e.en.trim().split(/\s+/).length>1,dn=e.day+1;
   const es=e.es.replace(/\s*\([^)]*\)/g,"").split("/")[0].trim().replace(/\.$/,""),dot=/[?!]$/.test(es)?"":".";
   try{(ERR[e.day]=ERR[e.day]||{})["M|"+e.en]={t:"M",it:e.en,es:e.es,ans:"le preguntaste a Max"};errSave()}catch(x){}
   const parts=by==="es"?[["es",`«${es}» en inglés se dice`],["en",e.en],["es","y se pronuncia"],["en",e.en]]:[["es",frase?"La frase":"La palabra"],["en",e.en],["es","se pronuncia"],["en",e.en],["es",`que significa ${es}${dot}`]];if(ex){parts.push(["es","Y lo puedes utilizar, por ejemplo, en"],["en",ex[0]],["es",`que significa ${ex[1]}`])}parts.push(["es",`La aprendiste en la clase ${dn}. ¿Entendiste?`]);
@@ -1689,8 +1697,8 @@ function maxListen(){if(!SR){maxAskUI("Aquí el micrófono no funciona. Escríbe
   r.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed")maxAskUI("El micrófono está bloqueado. Escríbeme tu pregunta.")};
   r.onend=()=>{MXREC=null;if(!sec("maxov"))return;if(alts.length||shown)maxHandle(alts.length?alts:[shown],alts[0]||shown);else maxAskUI("No te escuché. Toca 🎤 y pregúntame otra vez, o escríbeme.")};
   try{r.start()}catch(e){maxAskUI("No pude abrir el micrófono. Escríbeme tu pregunta.")}}
-function maxOpen(){const n=nom(),t=`¡Hola${n?", "+n:""}! Sí, dime.`;maxSheet(`<div class="bub">👋 <b>${t}</b><br>¿Qué palabra o frase quieres saber?</div><div id="maxbody2"></div>`);
-  maxBody(`<div class="bub">👋 <b>${t}</b><br>¿Qué palabra o frase quieres saber?</div>`+maxAskHTML());maxSay([["es",t],["es","¿Qué palabra o frase quieres saber?"]])}
+function maxOpen(){const n=nom(),t=`¡Hola${n?", "+n:""}!`;maxSheet(`<div class="bub">👋 <b>${t}</b> ¿Qué palabra o frase quieres saber?</div>`);
+  maxBody(`<div class="bub">👋 <b>${t}</b> ¿Qué palabra o frase quieres saber?</div>`+maxAskHTML());maxSay([["es",t],["es","¿Qué palabra o frase quieres saber?"]])}
 
 // ---------- sesión ----------
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
